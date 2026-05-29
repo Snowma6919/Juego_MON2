@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EmociónActiva — Gestión Emocional</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════ */
+:root {
+  --r: 18px;
+  --r-lg: 28px;
+  --glass: rgba(255,255,255,0.18);
+  --glass-border: rgba(255,255,255,0.35);
+  --glass-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  --white: #ffffff;
+  --dark: #0f0c1a;
+  --text-light: rgba(255,255,255,0.95);
+  --text-muted: rgba(255,255,255,0.65);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #0f0c1a;
+  color: var(--text-light);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 0 60px;
+}
+
+/* ═══════════════════════════════════════
+   FONDO DEGRADADO ANIMADO
+═══════════════════════════════════════ */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(135deg, #0f0c1a 0%, #1a0533 25%, #0d1f4f 50%, #0a2a1a 75%, #1a0c2e 100%);
+  overflow: hidden;
+}
+
+/* Orbes de color flotantes */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.55;
+  animation: drift linear infinite;
+}
+.orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, #7c3aed, #4f46e5); top: -100px; left: -150px; animation-duration: 22s; animation-delay: 0s; }
+.orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, #ec4899, #f43f5e); top: 20%; right: -120px; animation-duration: 28s; animation-delay: -8s; }
+.orb-3 { width: 350px; height: 350px; background: radial-gradient(circle, #06b6d4, #3b82f6); bottom: 10%; left: 5%; animation-duration: 20s; animation-delay: -14s; }
+.orb-4 { width: 300px; height: 300px; background: radial-gradient(circle, #10b981, #14b8a6); bottom: -80px; right: 10%; animation-duration: 25s; animation-delay: -5s; }
+.orb-5 { width: 250px; height: 250px; background: radial-gradient(circle, #f59e0b, #ef4444); top: 55%; left: 40%; animation-duration: 18s; animation-delay: -10s; }
+
+@keyframes drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(40px, -30px) scale(1.05); }
+  50%  { transform: translate(-20px, 50px) scale(0.95); }
+  75%  { transform: translate(-50px, -20px) scale(1.08); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* Partículas pequeñas */
+.particles { position: absolute; inset: 0; }
+.particle {
+  position: absolute;
+  width: 3px; height: 3px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 50%;
+  animation: float-up linear infinite;
+}
+@keyframes float-up {
+  0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+/* Malla/grid sutil */
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* ═══════════════════════════════════════
+   CONTENEDOR PRINCIPAL
+═══════════════════════════════════════ */
+.game-wrap {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 640px;
+  padding: 32px 16px 40px;
+}
+
+/* ═══════════════════════════════════════
+   GLASS CARD BASE
+═══════════════════════════════════════ */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.game-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.logo {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #a78bfa, #ec4899, #f59e0b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 4px;
+}
+.logo-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════
+   BARRA DE PROGRESO
+═══════════════════════════════════════ */
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b);
+  border-radius: 99px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 0 12px rgba(236,72,153,0.5);
+}
+.progress-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════
+   SCORE ROW
+═══════════════════════════════════════ */
+.score-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.score-card {
+  flex: 1;
+  padding: 14px 10px;
+  text-align: center;
+  border-radius: var(--r);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  transition: transform 0.2s;
+}
+.score-card:hover { transform: translateY(-2px); }
+.score-card .num {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, #a78bfa, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.score-card .lbl {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════
+   TARJETA SITUACIÓN
+═══════════════════════════════════════ */
+.situation-card {
+  padding: 28px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.situation-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b, #10b981);
+}
+.situation-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a78bfa;
+  background: rgba(167,139,250,0.15);
+  border: 1px solid rgba(167,139,250,0.3);
+  border-radius: 6px;
+  padding: 4px 12px;
+  margin-bottom: 16px;
+}
+.situation-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+  animation: bounce-in 0.5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes bounce-in {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.situation-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-light);
+}
+
+/* ═══════════════════════════════════════
+   PREGUNTA
+═══════════════════════════════════════ */
+.question {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 14px;
+  padding-left: 4px;
+}
+
+/* ═══════════════════════════════════════
+   GRID DE EMOCIONES
+═══════════════════════════════════════ */
+.emotions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+@media (min-width: 420px) {
+  .emotions-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.emo-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(255,255,255,0.2);
+  border-radius: var(--r);
+  padding: 16px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-light);
+  position: relative;
+  overflow: hidden;
+}
+.emo-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(167,139,250,0.2), rgba(236,72,153,0.2));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.emo-btn:hover:not(:disabled)::after { opacity: 1; }
+.emo-btn:hover:not(:disabled) {
+  border-color: rgba(167,139,250,0.6);
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 8px 30px rgba(167,139,250,0.25);
+}
+.emo-btn:disabled { cursor: default; }
+
+.emo-btn.correct {
+  border-color: #10b981;
+  background: rgba(16,185,129,0.2);
+  box-shadow: 0 0 20px rgba(16,185,129,0.3);
+  transform: scale(1.05);
+}
+.emo-btn.wrong {
+  border-color: #ef4444;
+  background: rgba(239,68,68,0.2);
+  box-shadow: 0 0 20px rgba(239,68,68,0.2);
+}
+.emo-emoji {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+.emo-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-light);
+  position: relative;
+  z-index: 1;
+  text-transform: capitalize;
+}
+
+/* ═══════════════════════════════════════
+   FEEDBACK
+═══════════════════════════════════════ */
+.feedback-card {
+  border-radius: var(--r);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  border: 1px solid;
+  animation: slide-up 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slide-up {
+  from { transform: translateY(16px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.feedback-card.correct {
+  background: rgba(16,185,129,0.15);
+  border-color: rgba(16,185,129,0.4);
+}
+.feedback-card.wrong {
+  background: rgba(239,68,68,0.15);
+  border-color: rgba(239,68,68,0.4);
+}
+.feedback-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.feedback-card.correct .feedback-title { color: #6ee7b7; }
+.feedback-card.wrong   .feedback-title { color: #fca5a5; }
+.feedback-body {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════
+   ESTRATEGIA
+═══════════════════════════════════════ */
+.strategy-card {
+  border-radius: var(--r);
+  padding: 20px;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(236,72,153,0.15));
+  border: 1px solid rgba(167,139,250,0.3);
+  animation: slide-up 0.45s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+  overflow: hidden;
+}
+.strategy-card::before {
+  content: '💡';
+  position: absolute;
+  right: -10px; top: -10px;
+  font-size: 70px;
+  opacity: 0.08;
+}
+.strategy-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.strategy-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #c4b5fd;
+  background: rgba(167,139,250,0.2);
+  border: 1px solid rgba(167,139,250,0.3);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+.strategy-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.85);
+}
+
+/* ═══════════════════════════════════════
+   BOTONES
+═══════════════════════════════════════ */
+.btn-next {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  color: #fff;
+  border: none;
+  border-radius: var(--r);
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+  letter-spacing: 0.02em;
+}
+.btn-next:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(124,58,237,0.5);
+  background: linear-gradient(135deg, #6d28d9, #db2777);
+}
+.btn-next:active { transform: scale(0.98); }
+
+/* ═══════════════════════════════════════
+   PANTALLA INTRO
+═══════════════════════════════════════ */
+.screen-intro {
+  padding: 44px 32px;
+  text-align: center;
+}
+.intro-big-icon {
+  font-size: 72px;
+  display: block;
+  margin-bottom: 20px;
+  animation: pulse-icon 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(167,139,250,0.5));
+}
+@keyframes pulse-icon {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(167,139,250,0.4)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 40px rgba(236,72,153,0.5)); }
+}
+.intro-title {
+  font-size: 30px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #a78bfa, #ec4899, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+.intro-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  max-width: 380px;
+  margin: 0 auto 28px;
+}
+.intro-steps {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.intro-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 99px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.step-num {
+  width: 22px; height: 22px;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(124,58,237,0.4);
+}
+.intro-count {
+  font-size: 12px;
+  color: rgba(167,139,250,0.7);
+  margin-bottom: 20px;
+  letter-spacing: 0.05em;
+}
+
+/* ═══════════════════════════════════════
+   PANTALLA FINAL
+═══════════════════════════════════════ */
+.screen-final {
+  padding: 40px 28px;
+  text-align: center;
+}
+.final-icon {
+  font-size: 76px;
+  display: block;
+  margin-bottom: 16px;
+  animation: bounce-in 0.6s cubic-bezier(.34,1.56,.64,1);
+  filter: drop-shadow(0 0 30px rgba(251,191,36,0.5));
+}
+.final-title {
+  font-size: 26px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #a78bfa, #ec4899, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+}
+.final-score-big {
+  font-size: 64px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 4px;
+  text-shadow: none;
+}
+.final-score-lbl {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.final-msg {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  max-width: 380px;
+  margin: 0 auto 24px;
+}
+.badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(236,72,153,0.3));
+  border: 1px solid rgba(167,139,250,0.4);
+  color: #c4b5fd;
+  border-radius: 99px;
+  padding: 6px 16px;
+}
+
+/* ═══════════════════════════════════════
+   HISTORIAL
+═══════════════════════════════════════ */
+.history-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  margin-top: 24px;
+  text-align: left;
+}
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 6px;
+  font-size: 13px;
+  text-align: left;
+}
+.history-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px;
+}
+.history-dot.ok  { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.6); }
+.history-dot.err { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); }
+.history-label { color: var(--text-muted); flex: 1; }
+.history-ans { font-weight: 700; color: var(--text-light); font-size: 12px; }
+
+.btn-restart {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  color: #fff;
+  border: none;
+  border-radius: var(--r);
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+  margin-bottom: 10px;
+}
+.btn-restart:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(124,58,237,0.5);
+}
+
+/* ═══════════════════════════════════════
+   ANIMACIONES GENERALES
+═══════════════════════════════════════ */
+.fade-in {
+  animation: fade-in 0.4s ease;
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 400px) {
+  .screen-intro { padding: 32px 20px; }
+  .screen-final { padding: 30px 18px; }
+  .intro-steps { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Fondo animado -->
+<div class="bg-canvas">
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="orb orb-5"></div>
+  <div class="particles" id="particles"></div>
+</div>
+
+<!-- Juego -->
+<div class="game-wrap">
+  <div class="game-header">
+    <div class="logo">🧠 EmociónActiva</div>
+    <div class="logo-sub">Inteligencia Emocional para Estudiantes</div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+// ═════════════════════════════════════════
+// PARTÍCULAS
+// ═════════════════════════════════════════
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${1 + Math.random() * 3}px;
+      height: ${1 + Math.random() * 3}px;
+      animation-duration: ${8 + Math.random() * 14}s;
+      animation-delay: ${-Math.random() * 20}s;
+      opacity: ${0.3 + Math.random() * 0.5};
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ═════════════════════════════════════════
+// DATOS — edita aquí tus situaciones
+// ═════════════════════════════════════════
+const SITUACIONES = [
+  {
+    id: 1,
+    icono: "😤",
+    situacion: "Tu mejor amigo se olvidó de tu cumpleaños y ni siquiera te escribió. Llevas todo el día esperando un mensaje que nunca llegó.",
+    opciones: ["Tristeza", "Rabia", "Alegría", "Miedo"],
+    correcta: "Tristeza",
+    emojis: { Tristeza: "😢", Rabia: "😠", Alegría: "😄", Miedo: "😨" },
+    estrategia: "Cuando sientas tristeza, dale espacio sin reprimirla. Luego, habla con tu amigo con calma: cuéntale cómo te sentiste usando frases como 'me sentí ignorado cuando...'. Escribe en un diario lo que sientes si no puedes hablar en ese momento."
+  },
+  {
+    id: 2,
+    icono: "📢",
+    situacion: "El profesor te llama al frente a exponer sin avisarte. Todos te miran, se te va la voz y sientes que el corazón se te va a salir.",
+    opciones: ["Nervios", "Asco", "Euforia", "Aburrimiento"],
+    correcta: "Nervios",
+    emojis: { Nervios: "😬", Asco: "🤢", Euforia: "🤩", Aburrimiento: "😑" },
+    estrategia: "Respira en cuatro tiempos: inhala 4 segundos, sostén 4, exhala 4. Esto calma el sistema nervioso de forma inmediata. Recuerda que equivocarse en público es normal y no define tu valor. Una pausa de 3 segundos antes de hablar también ayuda."
+  },
+  {
+    id: 3,
+    icono: "🏆",
+    situacion: "Ganaste el primer puesto en el concurso de matemáticas después de semanas de estudio intenso. Tu esfuerzo finalmente dio frutos.",
+    opciones: ["Alegría", "Envidia", "Miedo", "Tristeza"],
+    correcta: "Alegría",
+    emojis: { Alegría: "😄", Envidia: "😒", Miedo: "😨", Tristeza: "😢" },
+    estrategia: "¡Celebra y comparte este momento! La alegría compartida se multiplica. Reflexiona sobre qué hábitos te llevaron hasta aquí para repetirlos en futuros retos. Agradece a quienes te apoyaron en el proceso."
+  },
+  {
+    id: 4,
+    icono: "👀",
+    situacion: "Un grupo de compañeros está hablando y cuando tú llegas se callan de repente. Crees que hablan de ti y empiezas a sentir que no encajas.",
+    opciones: ["Inseguridad", "Rabia", "Alegría", "Calma"],
+    correcta: "Inseguridad",
+    emojis: { Inseguridad: "😶", Rabia: "😠", Alegría: "😄", Calma: "😌" },
+    estrategia: "Antes de sacar conclusiones, pregúntate: ¿tengo evidencia real de que hablaban de mí? La mayoría de veces no. Practica el pensamiento realista: 'puede que estuvieran hablando de otra cosa'. Si persiste la sensación, habla con alguien de confianza."
+  },
+  {
+    id: 5,
+    icono: "📱",
+    situacion: "Tu hermano usó tu celular sin permiso y lo dañó. Cuando lo confrontas, dice que no fue su culpa y se va sin dar explicaciones.",
+    opciones: ["Rabia", "Sorpresa", "Envidia", "Alegría"],
+    correcta: "Rabia",
+    emojis: { Rabia: "😠", Sorpresa: "😲", Envidia: "😒", Alegría: "😄" },
+    estrategia: "Cuando sientas que vas a explotar, aléjate unos minutos antes de responder. Respira. Cuando estés más calmado, expresa el límite claramente: 'mis cosas necesitan respeto'. Evitar gritar hace que tus argumentos tengan más peso."
+  },
+  {
+    id: 6,
+    icono: "🚶",
+    situacion: "En la hora del descanso no tienes con quién estar. Ves a todos en grupos y sientes que no encajas en ningún lado.",
+    opciones: ["Soledad", "Rabia", "Euforia", "Miedo"],
+    correcta: "Soledad",
+    emojis: { Soledad: "🫥", Rabia: "😠", Euforia: "🤩", Miedo: "😨" },
+    estrategia: "La soledad es una señal de que necesitas conexión, no de que algo está mal contigo. Da el primer paso pequeño: siéntate cerca de alguien que parezca amable, comenta algo neutral sobre la clase o el día. Las amistades se construyen de a poco."
+  },
+  {
+    id: 7,
+    icono: "📝",
+    situacion: "Sacaste una nota muy baja en un examen al que le dedicaste mucho tiempo. Sientes que por más que te esfuerzas, no avanzas.",
+    opciones: ["Frustración", "Alegría", "Calma", "Envidia"],
+    correcta: "Frustración",
+    emojis: { Frustración: "😞", Alegría: "😄", Calma: "😌", Envidia: "😒" },
+    estrategia: "La frustración indica que te importa mejorar, eso es positivo. En lugar de enfocarte en el resultado, analiza el proceso: ¿cómo estudias? ¿pides ayuda cuando no entiendes? Habla con el profesor sobre qué mejorar. El esfuerzo sostenido siempre da frutos."
+  },
+  {
+    id: 8,
+    icono: "🎭",
+    situacion: "Un compañero se burla de ti frente a todos por una respuesta que diste en clase. Todos se ríen y tú sientes que te quieres hundir.",
+    opciones: ["Vergüenza", "Sorpresa", "Nervios", "Euforia"],
+    correcta: "Vergüenza",
+    emojis: { Vergüenza: "😳", Sorpresa: "😲", Nervios: "😬", Euforia: "🤩" },
+    estrategia: "La vergüenza es una emoción muy normal que todos sentimos. No te castigues por ello. Mantén la calma en el momento y recuerda que un error no te define. Luego, si el compañero repite, puedes decirle con firmeza: 'no me parece gracioso que te burles de mí'."
+  },
+  {
+    id: 9,
+    icono: "💌",
+    situacion: "Te enteraste de que un amigo muy cercano contó un secreto que tú le compartiste en confianza. Sientes que te fallaron.",
+    opciones: ["Traición", "Alegría", "Aburrimiento", "Sorpresa"],
+    correcta: "Traición",
+    emojis: { Traición: "😔", Alegría: "😄", Aburrimiento: "😑", Sorpresa: "😲" },
+    estrategia: "Es válido sentirse herido. Habla con esa persona en privado y exprésale cómo te afectó lo que hizo, sin gritar. Luego decides si reconstruyes la confianza poco a poco o pones límites. No toda amistad resiste una traición, y está bien reconocerlo."
+  },
+  {
+    id: 10,
+    icono: "🎒",
+    situacion: "Mañana tienes una presentación importante y no has terminado de prepararte. Son las 10 pm y sientes que el tiempo se acaba.",
+    opciones: ["Angustia", "Alegría", "Calma", "Envidia"],
+    correcta: "Angustia",
+    emojis: { Angustia: "😰", Alegría: "😄", Calma: "😌", Envidia: "😒" },
+    estrategia: "Primero respira: el pánico no deja pensar. Luego haz una lista corta de lo más importante que puedes cubrir esta noche. Duerme aunque sea poco — la mente descansada rinde mejor que una desvelada. Una presentación imperfecta presentada vale más que una perfecta que no existe."
+  }
+];
+
+// ═════════════════════════════════════════
+// ESTADO
+// ═════════════════════════════════════════
+let estado = {
+  pantalla: "intro",
+  indice: 0,
+  puntaje: 0,
+  respondido: false,
+  eleccion: null,
+  historial: []
+};
+
+// ═════════════════════════════════════════
+// RENDER PRINCIPAL
+// ═════════════════════════════════════════
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  if (estado.pantalla === "intro") renderIntro(app);
+  else if (estado.pantalla === "juego") renderJuego(app);
+  else if (estado.pantalla === "final") renderFinal(app);
+}
+
+// ── Intro ──
+function renderIntro(app) {
+  const div = document.createElement("div");
+  div.className = "glass screen-intro fade-in";
+  div.innerHTML = `
+    <span class="intro-big-icon">🧠</span>
+    <h1 class="intro-title">Gestión Emocional</h1>
+    <p class="intro-desc">
+      Encontrarás situaciones reales del mundo escolar.
+      Tu misión: identificar la emoción y aprender a gestionarla
+      de forma saludable y efectiva.
+    </p>
+    <div class="intro-steps">
+      <div class="intro-step"><span class="step-num">1</span> Lee la situación</div>
+      <div class="intro-step"><span class="step-num">2</span> Elige la emoción</div>
+      <div class="intro-step"><span class="step-num">3</span> Aprende a gestionarla</div>
+    </div>
+    <p class="intro-count">✦ 10 situaciones · Aprende · Reflexiona · Crece ✦</p>
+    <button class="btn-next" onclick="iniciarJuego()">✨ ¡Comenzar ahora!</button>
+  `;
+  app.appendChild(div);
+}
+
+// ── Juego ──
+function renderJuego(app) {
+  const s = SITUACIONES[estado.indice];
+  const total = SITUACIONES.length;
+  const pct = Math.round((estado.indice / total) * 100);
+  const wrap = document.createElement("div");
+  wrap.className = "fade-in";
+
+  // Barra de progreso
+  wrap.innerHTML += `
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <span class="progress-label">${estado.indice + 1}/${total}</span>
+    </div>
+  `;
+
+  // Scores
+  wrap.innerHTML += `
+    <div class="score-row">
+      <div class="score-card"><div class="num">${estado.puntaje}</div><div class="lbl">Puntos</div></div>
+      <div class="score-card"><div class="num">${estado.indice}</div><div class="lbl">Hechas</div></div>
+      <div class="score-card"><div class="num">${total - estado.indice}</div><div class="lbl">Restantes</div></div>
+    </div>
+  `;
+
+  // Tarjeta situación
+  wrap.innerHTML += `
+    <div class="glass situation-card">
+      <span class="situation-tag">Situación ${estado.indice + 1} de ${total}</span>
+      <span class="situation-icon">${s.icono}</span>
+      <p class="situation-text">${s.situacion}</p>
+    </div>
+    <p class="question">¿Qué emoción siente este estudiante?</p>
+  `;
+
+  // Botones emociones
+  const grid = document.createElement("div");
+  grid.className = "emotions-grid";
+
+  s.opciones.forEach(opcion => {
+    const btn = document.createElement("button");
+    btn.className = "emo-btn";
+    btn.disabled = estado.respondido;
+    btn.innerHTML = `<span class="emo-emoji">${s.emojis[opcion] || "❓"}</span><span class="emo-name">${opcion}</span>`;
+    if (estado.respondido) {
+      if (opcion === s.correcta) btn.classList.add("correct");
+      else if (opcion === estado.eleccion) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => elegirEmocion(opcion);
+    }
+    grid.appendChild(btn);
+  });
+  wrap.appendChild(grid);
+
+  // Feedback
+  if (estado.respondido) {
+    const correcto = estado.eleccion === s.correcta;
+    const feedDiv = document.createElement("div");
+    feedDiv.innerHTML = `
+      <div class="feedback-card ${correcto ? "correct" : "wrong"}">
+        <div class="feedback-title">
+          ${correcto ? "✓ ¡Correcto! Identificaste la emoción" : `✗ Era: ${s.correcta} ${s.emojis[s.correcta]}`}
+        </div>
+        <div class="feedback-body">
+          ${correcto ? "Reconocer la emoción es el primer paso para gestionarla bien." : "Confundir emociones es normal. Con práctica mejoras."}
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="strategy-header">
+          <span class="strategy-badge">💡 Estrategia para gestionarla</span>
+        </div>
+        <p class="strategy-text">${s.estrategia}</p>
+      </div>
+      <button class="btn-next" onclick="siguiente()">
+        ${estado.indice + 1 < SITUACIONES.length ? "Siguiente situación →" : "Ver mis resultados →"}
+      </button>
+    `;
+    wrap.appendChild(feedDiv);
+  }
+
+  app.appendChild(wrap);
+}
+
+// ── Final ──
+function renderFinal(app) {
+  const total = SITUACIONES.length;
+  const pct = Math.round((estado.puntaje / total) * 100);
+  let icono, titulo, mensaje, insignias;
+
+  if (pct >= 80) {
+    icono = "🌟"; titulo = "¡Excelente trabajo!";
+    mensaje = "Tienes una capacidad notable para identificar emociones. Eso es la base de la inteligencia emocional. Sigue practicando las estrategias aprendidas.";
+    insignias = ["🏆 Gran identificador", "💡 Estratega emocional", "🧠 Autoconsciente"];
+  } else if (pct >= 50) {
+    icono = "💪"; titulo = "¡Buen comienzo!";
+    mensaje = "Vas por buen camino. Identificar emociones se entrena con práctica. Repasa las situaciones que más te costaron.";
+    insignias = ["📈 En crecimiento", "🌱 Aprendiz emocional"];
+  } else {
+    icono = "🌱"; titulo = "¡Sigue adelante!";
+    mensaje = "Reconocer emociones es una habilidad que se aprende. Cada intento te hace más consciente. ¡Inténtalo de nuevo!";
+    insignias = ["🌱 Comenzando el camino"];
+  }
+
+  let historialHTML = `<div class="history-title">Repaso de respuestas</div>`;
+  estado.historial.forEach((h, i) => {
+    historialHTML += `
+      <div class="history-item">
+        <div class="history-dot ${h.ok ? "ok" : "err"}"></div>
+        <span class="history-label">${SITUACIONES[i].icono} Situación ${i + 1}</span>
+        <span class="history-ans">${h.eleccion} ${h.ok ? "✓" : "→ " + h.correcta}</span>
+      </div>`;
+  });
+
+  const div = document.createElement("div");
+  div.className = "glass screen-final fade-in";
+  div.innerHTML = `
+    <span class="final-icon">${icono}</span>
+    <h2 class="final-title">${titulo}</h2>
+    <div class="final-score-big">${estado.puntaje}/${total}</div>
+    <div class="final-score-lbl">${pct}% de emociones identificadas correctamente</div>
+    <p class="final-msg">${mensaje}</p>
+    <div class="badges-row">${insignias.map(b => `<span class="badge">${b}</span>`).join("")}</div>
+    ${historialHTML}
+    <br>
+    <button class="btn-restart" onclick="reiniciar()">🔄 Jugar de nuevo</button>
+  `;
+  app.appendChild(div);
+}
+
+// ═════════════════════════════════════════
+// LÓGICA
+// ═════════════════════════════════════════
+function iniciarJuego() {
+  estado = { pantalla: "juego", indice: 0, puntaje: 0, respondido: false, eleccion: null, historial: [] };
+  render();
+}
+function elegirEmocion(opcion) {
+  if (estado.respondido) return;
+  const correcto = opcion === SITUACIONES[estado.indice].correcta;
+  estado.respondido = true;
+  estado.eleccion = opcion;
+  if (correcto) estado.puntaje++;
+  estado.historial.push({ eleccion: opcion, correcta: SITUACIONES[estado.indice].correcta, ok: correcto });
+  render();
+}
+function siguiente() {
+  estado.indice++;
+  estado.respondido = false;
+  estado.eleccion = null;
+  if (estado.indice >= SITUACIONES.length) estado.pantalla = "final";
+  render();
+}
+function reiniciar() {
+  estado.pantalla = "intro";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
